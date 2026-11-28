@@ -1,6 +1,6 @@
 # Project status
 
-Updated **November 24, 2026**. Read [PROJECT_VISION.md](PROJECT_VISION.md) for user intent and [DECISIONS.md](DECISIONS.md) before changing behavior.
+Updated **November 28, 2026**. Read [PROJECT_VISION.md](PROJECT_VISION.md) for user intent and [DECISIONS.md](DECISIONS.md) before changing behavior.
 
 ## Checkpoint
 
@@ -14,8 +14,10 @@ Updated **November 24, 2026**. Read [PROJECT_VISION.md](PROJECT_VISION.md) for u
   4. November 21, with the user's approval: `20261121120000_city_authorization_file_removal.sql`
   5. November 21, with the user's approval: `20261121180000_approval_routing_settings.sql`
   6. November 22, with the user's approval: `20261122120000_decision_changes_and_expense_edits.sql`
+  9. November 28, with the user's approval: `20261128120000_database_security_hardening.sql` (history name `database_security_hardening`). Verified: no public SECURITY DEFINER function is executable by `anon`; signed-in execute on `current_personnel_role` and `submit_training_request` retained; Supabase security advisor no longer reports anon-executable or mutable-search-path functions (remaining: intended signed-in workflow RPCs, two server-only tables with no client policies, leaked-password protection off); personnel/requests/actions/notifications/packets 9/15/34/35/3 unchanged. Checks Nov 28: `npm test` 756 passed, lint, `tsc --noEmit` and build passed. Not verified: a live signed-in session after the change.
   8. November 24, with the user's approval: `20261124120000_office_administrative_access.sql` (history name `office_administrative_access`). Verified: all four helper functions include `office` and remain security definer; execute grants unchanged (`can_read_training_compensation` and `is_training_request_deletion_admin` not executable by `anon`); personnel (9), requests (15), actions (34), notifications (35) and packets (3) unchanged. Two active Office users now have administrative access.
   7. November 22, with the user's approval: `20261122180000_no_email_for_expense_resign.sql` (history name `no_email_for_expense_resign`). Verified: the completion function skips the requester email for approved-expense re-signatures, stays security definer and service-role only (not `authenticated`/`anon`); notifications (35), actions (34) and requests (15) unchanged. Decision changes still email. Website change (ktkoehler13/ifd-training-portal#11) is signing-dialog wording only.
+- **Database security hardening released November 28.** Migration `20261128120000_database_security_hardening.sql` (applied to production first, database item 9) removes signed-out (anon) execute from 14 privileged functions, closes the legacy `personnel_login_allowed` lookup to all client roles and pins `search_path` on two trigger functions. New PGlite test `lib/database-security-hardening-db.test.ts`. Plain-language review for City IT: [docs/security-overview.md](docs/security-overview.md), including open gaps (vendor-account two-step sign-in, Supabase Free plan/backups, leaked-password protection, SSN last-4 retention) that need the account owner.
 - **Office admin access and blank PDF totals/approved-by released November 24 (D28, ktkoehler13/ifd-training-portal#18).**
   - Migration `20261124120000_office_administrative_access.sql` adds `office` to `is_personnel_administrator`, `is_personnel_routing_role`, `is_training_request_deletion_admin` and `can_read_training_compensation`. Applied to production November 24 before the website merge (database item 8).
   - Website: `isAdministrativeRole`/password-reset role include Office; compensation PDF leaves voucher Total, certified amount and page-2 Approved By name/date blank.
