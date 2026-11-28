@@ -119,6 +119,8 @@ Configure the mileage rate and primary DC in **System Settings**. Assign Office 
 
 ## Roles and access
 
+Security and data-storage summary: [docs/security-overview.md](docs/security-overview.md).
+
 | Capability | User (`firefighter`) | MTO | DC | Admin | Office |
 | --- | --- | --- | --- | --- | --- |
 | Own requests/profile/signature/compensation | Yes | Yes | Yes | Yes | Yes |
