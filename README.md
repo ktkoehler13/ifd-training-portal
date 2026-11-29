@@ -18,7 +18,7 @@ The repository is the source of project knowledge. Files in a developer's chat w
 
 ## Stack and layout
 
-Next.js **16.2.10**, React **19.2.4**, strict TypeScript, Tailwind CSS 4, Supabase SSR/Auth/PostgreSQL/private Storage, pdf-lib, Resend and Vercel. Install the versions in `package-lock.json`; dependency ranges in `package.json` alone are not a tested lock.
+Next.js **16.4.6**, React **19.2.4**, strict TypeScript, Tailwind CSS 4, Supabase SSR/Auth/PostgreSQL/private Storage, pdf-lib, Resend and Vercel. Install the versions in `package-lock.json`; dependency ranges in `package.json` alone are not a tested lock.
 
 | Path | Responsibility |
 | --- | --- |

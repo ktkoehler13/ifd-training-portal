@@ -1,6 +1,6 @@
 # Security overview
 
-Plain-language summary of where IFD Training Portal data is stored and how it is protected, for review by the department and City IT. Reviewed **November 28, 2026** against the live database (Supabase project `dnvowshtloojgnerxydx`) and this repository. Statements about a vendor's own infrastructure (encryption, data-center controls) come from that vendor's published documentation and were not independently verified.
+Plain-language summary of where IFD Training Portal data is stored and how it is protected, for review by the department and City IT. Reviewed **November 28, 2026** (updated November 29) against the live database (Supabase project `dnvowshtloojgnerxydx`) and this repository. Statements about a vendor's own infrastructure (encryption, data-center controls) come from that vendor's published documentation and were not independently verified.
 
 ## What is stored
 
@@ -32,6 +32,9 @@ Plain-language summary of where IFD Training Portal data is stored and how it is
 - **Encryption.** Supabase documents encryption of stored data (AES-256) and of connections (TLS). The website is served only over HTTPS.
 - **Database security scan (Nov 28).** Supabase's security advisor was run. Its findings were fixed by `supabase/migrations/20261128120000_database_security_hardening.sql`: signed-out visitors can no longer call any privileged database function, an unused badge/email lookup was closed to all users, and two internal functions were given a fixed search path. Remaining advisor notes are intended: signed-in users call workflow functions that check the caller, role and record state themselves.
 
+- **Signed-out visitors have no table access (Nov 29).** `20261129120000_revoke_anon_table_access.sql` removes all table privileges from the signed-out role, as a second lock behind the access rules.
+- **Browser protection headers (Nov 29).** Every page sends a Content-Security-Policy (no framing by other sites, no plugins, no form posts to other sites, scripts only from the portal), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, a strict referrer policy, a permissions policy that turns off camera/microphone/location, and HSTS including subdomains (`next.config.ts`).
+
 ## Who can see what
 
 - **Requesters** see their own requests, packets, files and signature.
@@ -48,9 +51,10 @@ These are not yet addressed. Items 1–3 require account-owner action in the ven
 4. **No two-step sign-in for portal users.** Sign-in is password-only.
 5. **SSN last-4 digits** are protected by access rules but stored as ordinary text and visible to all administrative roles. Decide whether the portal needs to keep them after the Academy form is produced.
 6. **No written retention policy** for receipts, signatures, SSN digits and personnel files (also listed as an open decision in DECISIONS.md).
-7. **Misleading project name.** The live Supabase project is named "ifd-training-portal-dev"; renaming it in the dashboard avoids confusion.
+7. **Email and domain records (Porkbun).** DMARC is `p=none` with no report address; a wildcard record sends any made-up subdomain to Porkbun's parking page; there is no CAA record. Supabase public sign-up should be confirmed off (accounts come only from User Management).
+8. **Misleading project name.** The live Supabase project is named "ifd-training-portal-dev"; renaming it in the dashboard avoids confusion.
 
 ## How to re-check
 
 - Run the Supabase security advisor (Dashboard → Advisors → Security) after database changes.
-- `lib/database-security-hardening-db.test.ts` (part of `npm test`) fails if any privileged function becomes callable by signed-out visitors again.
+- `lib/database-security-hardening-db.test.ts` and `lib/anon-table-access-db.test.ts` (part of `npm test`) fail if signed-out visitors regain function or table access; `lib/security-headers.test.ts` checks the headers.

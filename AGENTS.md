@@ -15,7 +15,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Architecture
 
-- Next.js App Router 16.2.10 / React 19.2.4 / strict TypeScript / Tailwind CSS 4.
+- Next.js App Router 16.4.6 / React 19.2.4 / strict TypeScript / Tailwind CSS 4.
 - `app/`: pages and protected route handlers; `components/`: UI; `lib/`: domain validation, persistence mapping, server workflows; `types/`: application records.
 - Supabase provides PostgreSQL, Auth and private Storage. Browser reads/draft operations are RLS-scoped; privileged signing, personnel provisioning and document/file operations run through authorized server routes.
 - SQL workflow functions enforce transitions, signatures, immutable events and concurrency. A service-role client is not a substitute for authorization; verify actor, ownership/role, state and version before privileged access.
